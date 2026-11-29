@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Firebase Service Account 私鑰（絕對不可上傳至 GitHub）
+*service-account*.json
+*firebase-adminsdk*.json
+*.key.json
+key.json
+scripts/*.json

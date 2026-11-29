@@ -12,10 +12,18 @@
 
 const CONFIG = {
   PROJECT_ID: "election2026-97e12",
-  MODE: "simulation", // "simulation"（測試模擬）| "official"（正式開票）
+  MODE: "official", // "simulation"（測試模擬）| "official"（正式開票）
   SIM_DOC_PATH: "official_results/2026_sim",
   OFFICIAL_DOC_PATH: "official_results/2026",
-  CEC_JSON_URL: "" // 選前/當天取得中選會即時開票 JSON 網址後填入
+  CEC_URLS: {
+    taipei: "https://vote.cec.gov.tw/2026-local/zh-TW/TC/63000000000000000.html",
+    "new-taipei": "https://vote.cec.gov.tw/2026-local/zh-TW/TC/65000000000000000.html",
+    taichung: "https://vote.cec.gov.tw/2026-local/zh-TW/TC/66000000000000000.html",
+    tainan: "https://vote.cec.gov.tw/2026-local/zh-TW/TC/67000000000000000.html",
+    kaohsiung: "https://vote.cec.gov.tw/2026-local/zh-TW/TC/64000000000000000.html",
+    hsinchu: "https://vote.cec.gov.tw/2026-local/zh-TW/TC/10018000000000000.html",
+    "taoyuan-c1": "https://vote.cec.gov.tw/2026-local/zh-TW/T1/68000010000000000.html"
+  }
 };
 
 // 與前端 data.js 完全對應的選區與候選人清單（供模擬器與中選會對照使用）
@@ -134,12 +142,14 @@ function runLiveUpdate() {
       return;
     }
 
-    if (!CONFIG.CEC_JSON_URL) {
-      throw new Error("正式模式請先在 CONFIG.CEC_JSON_URL 填入中選會資料來源網址。");
-    }
     const payload = fetchCecOfficialResults_();
     writeFirestoreDocument_(CONFIG.OFFICIAL_DOC_PATH, payload);
-    Logger.log("[OFFICIAL] Updated %s | progress=%s%%", CONFIG.OFFICIAL_DOC_PATH, payload.countingProgress);
+    Logger.log(
+      "[OFFICIAL] Updated %s | progress=%s%% | cities=%s",
+      CONFIG.OFFICIAL_DOC_PATH,
+      payload.countingProgress,
+      Object.keys(payload.cities).length
+    );
   } finally {
     if (lock) {
       lock.releaseLock();
@@ -361,35 +371,123 @@ function buildSimulatedPayload_() {
 }
 
 /**
- * 正式開票抓取與格式轉換（待中選會公布 2026 JSON 端點後完成對應解析）
- * 詳見 gas/data.md 中的中選會對接指南。
+ * 正式開票抓取與格式轉換（直接解析中選會 2026 靜態 HTML 表格）
  */
 function fetchCecOfficialResults_() {
-  const res = UrlFetchApp.fetch(CONFIG.CEC_JSON_URL, { muteHttpExceptions: true });
-  if (res.getResponseCode() !== 200) {
-    throw new Error("抓取中選會資料失敗，HTTP " + res.getResponseCode());
-  }
-  const raw = JSON.parse(res.getContentText());
+  const cityIds = Object.keys(CONFIG.CEC_URLS);
+  const requests = cityIds.map((cityId) => ({
+    url: CONFIG.CEC_URLS[cityId],
+    method: "get",
+    muteHttpExceptions: true,
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "Accept-Language": "zh-TW,zh;q=0.9"
+    }
+  }));
 
-  // TODO: 依中選會實際 JSON 結構取出各選區候選人票數，傳入 buildCityResultPayload_(cityId, votesMap)
-  // 範例：
-  // const cities = {
-  //   taipei: buildCityResultPayload_("taipei", { "tpe-1": 1200, "tpe-2": 900, ... }),
-  //   "new-taipei": buildCityResultPayload_("new-taipei", { "ntp-1": 450000, ... }),
-  //   taichung: buildCityResultPayload_("taichung", { "txg-1": 380000, ... }),
-  //   tainan: buildCityResultPayload_("tainan", { "tnn-1": 10000, ... }),
-  //   kaohsiung: buildCityResultPayload_("kaohsiung", { "khh-1": 12000, ... }),
-  //   hsinchu: buildCityResultPayload_("hsinchu", { "hsz-1": 95000, ... }),
-  //   "taoyuan-c1": buildCityResultPayload_("taoyuan-c1", { "tyc1-1": 12000, ..., "tyc1-12": 9800, ... })
-  // };
-  // return {
-  //   isSimulated: false,
-  //   source: "cec-official",
-  //   countingProgress: Number(raw.progress || 0),
-  //   updatedAt: new Date().toISOString(),
-  //   cities: cities
-  // };
-  throw new Error("請依中選會 2026 JSON 格式完成 fetchCecOfficialResults_ 解析邏輯（規格見 gas/data.md）。");
+  const responses = UrlFetchApp.fetchAll(requests);
+  const cities = {};
+  let totalSentStations = 0;
+  let totalStations = 0;
+
+  cityIds.forEach((cityId, idx) => {
+    const res = responses[idx];
+    const code = res.getResponseCode();
+    if (code !== 200) {
+      throw new Error("抓取中選會 " + cityId + " 失敗，HTTP " + code);
+    }
+    const html = res.getContentText("UTF-8");
+    const parsed = parseCecHtmlTable_(cityId, html);
+    totalSentStations += parsed.sentStations;
+    totalStations += parsed.totalStations;
+    cities[cityId] = buildCityResultPayload_(cityId, parsed.inputMap);
+  });
+
+  const countingProgress =
+    totalStations > 0 ? Math.min(100, Math.round((totalSentStations / totalStations) * 100)) : 0;
+
+  return {
+    isSimulated: false,
+    source: "cec-official",
+    countingProgress: countingProgress,
+    updatedAt: new Date().toISOString(),
+    cities: cities
+  };
+}
+
+function parseCecHtmlTable_(cityId, html) {
+  const meta = CONSTITUENCY_META[cityId];
+  const noToId = {};
+  meta.candidates.forEach((c) => {
+    noToId[c.no] = c.id;
+  });
+
+  let sentStations = 0;
+  let totalStations = 0;
+  const stationMatch = html.match(/已送投票所數\/總投票所數:\s*([\d,]+)\s*\/\s*([\d,]+)/);
+  if (stationMatch) {
+    sentStations = parseInt(stationMatch[1].replace(/,/g, ""), 10) || 0;
+    totalStations = parseInt(stationMatch[2].replace(/,/g, ""), 10) || 0;
+  }
+
+  // 依 <thead> 動態定位欄位索引（開票完成後中選會在第 0 欄插入「註記」，欄位會整體右移 1 欄）
+  let markIdx = -1;
+  let noIdx = 0;
+  let votesIdx = 3;
+  let shareIdx = 4;
+  const theadMatch = html.match(/<thead[^>]*>([\s\S]*?)<\/thead>/i);
+  if (theadMatch) {
+    const thMatches = theadMatch[1].match(/<th[^>]*>[\s\S]*?<\/th>/gi) || [];
+    const headers = thMatches.map((th) =>
+      th.replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim()
+    );
+    headers.forEach((h, i) => {
+      if (h.indexOf("註記") >= 0) markIdx = i;
+      else if (h.indexOf("號次") >= 0) noIdx = i;
+      else if (h.indexOf("得票數") >= 0) votesIdx = i;
+      else if (h.indexOf("得票率") >= 0) shareIdx = i;
+    });
+  }
+
+  const tbodyMatch = html.match(/<tbody[^>]*>([\s\S]*?)<\/tbody>/i);
+  const inputMap = {};
+
+  if (tbodyMatch) {
+    const tbody = tbodyMatch[1];
+    const trMatches = tbody.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
+    trMatches.forEach((tr) => {
+      const tdMatches = tr.match(/<td[^>]*>[\s\S]*?<\/td>/gi) || [];
+      if (tdMatches.length <= Math.max(noIdx, votesIdx, shareIdx)) return;
+      const cells = tdMatches.map((td) =>
+        td
+          .replace(/<[^>]+>/g, " ")
+          .replace(/&nbsp;/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+      );
+      const no = parseInt(cells[noIdx], 10);
+      const candId = noToId[no];
+      if (!candId) return;
+
+      const votes = parseInt(cells[votesIdx].replace(/,/g, ""), 10) || 0;
+      const share = parseFloat(cells[shareIdx].replace(/%/g, ""));
+      const entry = {
+        votes: votes,
+        share: isNaN(share) ? undefined : share
+      };
+      if (markIdx >= 0) {
+        entry.elected = /◎/.test(cells[markIdx] || "");
+      }
+      inputMap[candId] = entry;
+    });
+  }
+
+  return {
+    sentStations: sentStations,
+    totalStations: totalStations,
+    inputMap: inputMap
+  };
 }
 
 // ============================================================================
