@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>真的｜2026 九合一選舉預測結算快照</title>
+  <style>
+    :root {
+      --yellow: #ffe26a;
+      --yellow-soft: #fff9e3;
+      --navy: #243b5a;
+      --gold: #e5b800;
+      --bg: #fdfcf7;
+      --surface: #ffffff;
+      --muted-bg: #f8f7f1;
+      --border: #e8e2ce;
+      --text: #1f2937;
+      --text-muted: #5a6578;
+      --hit: #166534;
+      --hit-bg: #dcfce7;
+      --miss: #991b1b;
+      --miss-bg: #fee2e2;
+      --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .container {
+      width: min(960px, 100% - 1.5rem);
+      margin-inline: auto;
+    }
+    header {
+      background: linear-gradient(135deg, #fff5be 0%, #ffe67a 100%);
+      color: var(--navy);
+      padding-block: 1.25rem;
+      border-block-end: 2px solid #ecd56e;
+    }
+    .eyebrow {
+      margin: 0 0 0.2rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+      opacity: 0.8;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 4.5vw, 1.8rem);
+      font-weight: 900;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-block-start: 0.6rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(255,255,255,0.85);
+      color: var(--navy);
+      border: 1px solid #e2ce6b;
+    }
+    main { padding-block: 1.5rem 3rem; }
+    section { margin-block-end: 1.75rem; }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.18rem;
+      color: var(--navy);
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 600px) {
+      .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 880px) {
+      .results-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .result-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 0.95rem;
+    }
+    .result-card.is-opened {
+      background: var(--yellow-soft);
+      border-color: var(--yellow);
+    }
+    .result-city { font-size: 0.85rem; font-weight: 800; color: var(--navy); }
+    .result-winner { font-size: 0.98rem; font-weight: 900; margin-block: 0.2rem; }
+    .result-sub { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cand-details { margin-block-start: 0.5rem; font-size: 0.84rem; }
+    .cand-details summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+    .cand-list {
+      margin-block-start: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+    }
+    .cand-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .cand-row.is-target {
+      background: var(--yellow-soft);
+      padding: 0.15rem 0.3rem;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+    .cutoff-line {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--miss);
+      padding-block: 0.2rem;
+    }
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .player-row {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgb(36 59 90 / 0.05);
+    }
+    .player-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .player-summary::-webkit-details-marker { display: none; }
+    .player-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+    .player-rank {
+      font-weight: 900;
+      color: var(--navy);
+      min-width: 2.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .player-name {
+      font-weight: 800;
+      font-size: 1.02rem;
+      flex: 1 1 auto;
+    }
+    .player-score {
+      font-weight: 900;
+      font-size: 1.08rem;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--muted-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--yellow) 100%);
+    }
+    .player-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .expand-hint { font-weight: 700; color: var(--navy); }
+    .player-details-grid {
+      border-block-start: 1px solid var(--border);
+      background: var(--muted-bg);
+      padding: 0.85rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+    @media (min-width: 680px) {
+      .player-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .detail-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+    }
+    .detail-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+      margin-block-end: 0.35rem;
+      color: var(--navy);
+      font-size: 0.9rem;
+    }
+    .detail-line { font-size: 0.86rem; color: var(--text); }
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+    .tag-hit { background: var(--hit-bg); color: var(--hit); }
+    .tag-miss { background: var(--miss-bg); color: var(--miss); }
+    .tag-pending { background: #e5e7eb; color: #4b5563; }
+    .empty-box {
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-block-start: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <p class="eyebrow">2026 TAIWAN LOCAL ELECTIONS · STATIC SNAPSHOT</p>
+      <h1>真的</h1>
+      <div class="meta-pills">
+        <span class="pill">正式賽局</span>
+        <span class="pill">共 10 位玩家參與</span>
+        <span class="pill">開票更新：2026/11/29 22:52｜開票進度 100%</span>
+        <span class="pill">快照匯出：2026/11/29 23:22</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-labelledby="results-h">
+      <h2 id="results-h">最終開票結果</h2>
+      <div class="results-grid">
+        
+            <div class="result-card is-opened">
+              <div class="result-city">台北市市長</div>
+              <div class="result-winner">5號 蔣萬安（國民黨）</div>
+              <div class="result-sub">得票率 53.7%（781,312 票）</div>
+              
+            <details class="cand-details">
+              <summary>查看全部候選人得票（6 人）</summary>
+              <div class="cand-list"><div class="cand-row"><span>#1 5號 蔣萬安（國民黨）</span><strong>53.7%（781,312 票）</strong></div><div class="cand-row"><span>#2 3號 沈伯洋（民進黨）</span><strong>45.7%（664,586 票）</strong></div><div class="cand-row"><span>#3 6號 唐新民（三勢團結促進聯盟）</span><strong>0.2%（2,911 票）</strong></div><div class="cand-row"><span>#4 1號 郭璽（台灣麻將最大黨）</span><strong>0.2%（2,547 票）</strong></div><div class="cand-row"><span>#5 4號 蕭文乾（臺灣SoR無法黨）</span><strong>0.1%（2,017 票）</strong></div><div class="cand-row"><span>#6 2號 林志成（無黨籍）</span><strong>0.1%（1,035 票）</strong></div></div>
+            </details>
+            
+            </div>
+            
+            <div class="result-card is-opened">
+              <div class="result-city">新北市市長</div>
+              <div class="result-winner">3號 李四川（國民黨）</div>
+              <div class="result-sub">得票率 51.2%（1,120,555 票）</div>
+              
+            <details class="cand-details">
+              <summary>查看全部候選人得票（3 人）</summary>
+              <div class="cand-list"><div class="cand-row"><span>#1 3號 李四川（國民黨）</span><strong>51.2%（1,120,555 票）</strong></div><div class="cand-row"><span>#2 1號 蘇巧慧（民進黨）</span><strong>48.2%（1,055,630 票）</strong></div><div class="cand-row"><span>#3 2號 蘇輝湟（無黨籍）</span><strong>0.5%（11,833 票）</strong></div></div>
+            </details>
+            
+            </div>
+            
+            <div class="result-card is-opened">
+              <div class="result-city">台中市市長</div>
+              <div class="result-winner">1號 何欣純（民進黨）</div>
+              <div class="result-sub">得票率 50.7%（776,310 票）</div>
+              
+            <details class="cand-details">
+              <summary>查看全部候選人得票（3 人）</summary>
+              <div class="cand-list"><div class="cand-row"><span>#1 1號 何欣純（民進黨）</span><strong>50.7%（776,310 票）</strong></div><div class="cand-row"><span>#2 3號 江啟臣（國民黨）</span><strong>48.4%（741,231 票）</strong></div><div class="cand-row"><span>#3 2號 洪麗華（司法正義黨）</span><strong>0.9%（14,113 票）</strong></div></div>
+            </details>
+            
+            </div>
+            
+            <div class="result-card is-opened">
+              <div class="result-city">台南市市長</div>
+              <div class="result-winner">3號 陳亭妃（民進黨）</div>
+              <div class="result-sub">得票率 52.5%（521,419 票）</div>
+              
+            <details class="cand-details">
+              <summary>查看全部候選人得票（4 人）</summary>
+              <div class="cand-list"><div class="cand-row"><span>#1 3號 陳亭妃（民進黨）</span><strong>52.5%（521,419 票）</strong></div><div class="cand-row"><span>#2 2號 謝龍介（國民黨）</span><strong>44.7%（444,098 票）</strong></div><div class="cand-row"><span>#3 4號 葉人文（無黨籍）</span><strong>2.3%（22,664 票）</strong></div><div class="cand-row"><span>#4 1號 蕭燐洪（臺灣SoR無法黨）</span><strong>0.5%（5,260 票）</strong></div></div>
+            </details>
+            
+            </div>
+            
+            <div class="result-card is-opened">
+              <div class="result-city">高雄市市長</div>
+              <div class="result-winner">5號 賴瑞隆（民進黨）</div>
+              <div class="result-sub">得票率 52.9%（774,882 票）</div>
+              
+            <details class="cand-details">
+              <summary>查看全部候選人得票（5 人）</summary>
+              <div class="cand-list"><div class="cand-row"><span>#1 5號 賴瑞隆（民進黨）</span><strong>52.9%（774,882 票）</strong></div><div class="cand-row"><span>#2 3號 柯志恩（國民黨）</span><strong>45.8%（670,728 票）</strong></div><div class="cand-row"><span>#3 1號 張靜（司法改革黨）</span><strong>0.5%（7,245 票）</strong></div><div class="cand-row"><span>#4 4號 洪方隆（無黨籍）</span><strong>0.4%（6,452 票）</strong></div><div class="cand-row"><span>#5 2號 王肇民（無黨籍）</span><strong>0.4%（5,564 票）</strong></div></div>
+            </details>
+            
+            </div>
+            
+            <div class="result-card is-opened">
+              <div class="result-city">新竹市市長</div>
+              <div class="result-winner">1號 高虹安（無黨籍）</div>
+              <div class="result-sub">得票率 57.4%（129,159 票）</div>
+              
+            <details class="cand-details">
+              <summary>查看全部候選人得票（3 人）</summary>
+              <div class="cand-list"><div class="cand-row"><span>#1 1號 高虹安（無黨籍）</span><strong>57.4%（129,159 票）</strong></div><div class="cand-row"><span>#2 3號 莊競程（民進黨）</span><strong>39.7%（89,261 票）</strong></div><div class="cand-row"><span>#3 2號 何志勇（無黨籍）</span><strong>2.9%（6,422 票）</strong></div></div>
+            </details>
+            
+            </div>
+            
+            <div class="result-card is-opened">
+              <div class="result-city">特別題：桃園市議員第1選區（王妃）</div>
+              <div class="result-winner">會當選</div>
+              <div class="result-sub">12號王妃：第 1 名｜12.74%（29,533 票）</div>
+              
+            <details class="cand-details">
+              <summary>查看全部候選人得票（19 人）</summary>
+              <div class="cand-list"><div class="cand-row is-target"><span>#1 12號 王妃天崩開局穿越整頓霸凌者佀廣洋（無黨籍）</span><strong>12.74%（29,533 票）</strong></div><div class="cand-row"><span>#2 7號 黃瓊慧（民進黨）</span><strong>9.17%（21,264 票）</strong></div><div class="cand-row"><span>#3 4號 凌濤（國民黨）</span><strong>7.33%（16,989 票）</strong></div><div class="cand-row"><span>#4 11號 詹江村（國民黨）</span><strong>6.98%（16,186 票）</strong></div><div class="cand-row"><span>#5 1號 徐千晴（民眾黨）</span><strong>6.87%（15,931 票）</strong></div><div class="cand-row"><span>#6 2號 余信憲（民進黨）</span><strong>6.75%（15,651 票）</strong></div><div class="cand-row"><span>#7 10號 黃家齊（民進黨）</span><strong>6.61%（15,330 票）</strong></div><div class="cand-row"><span>#8 16號 李柏瑟（民進黨）</span><strong>5.43%（12,586 票）</strong></div><div class="cand-row"><span>#9 5號 陳美梅（國民黨）</span><strong>5.23%（12,121 票）</strong></div><div class="cand-row"><span>#10 6號 林政賢（國民黨）</span><strong>4.94%（11,466 票）</strong></div><div class="cand-row"><span>#11 13號 李凱倫（無黨籍）</span><strong>4.94%（11,456 票）</strong></div><div class="cand-row"><span>#12 3號 張碩芳（國民黨）</span><strong>4.93%（11,438 票）</strong></div><div class="cutoff-line">── 以上前 12 名當選門檻 ──</div><div class="cand-row"><span>#13 9號 于北辰（無黨籍）</span><strong>4.63%（10,728 票）</strong></div><div class="cand-row"><span>#14 15號 李光達（民進黨）</span><strong>4.33%（10,039 票）</strong></div><div class="cand-row"><span>#15 17號 黃婉如（國民黨）</span><strong>4.29%（9,952 票）</strong></div><div class="cand-row"><span>#16 14號 佀廣洋（無黨籍）</span><strong>2.51%（5,819 票）</strong></div><div class="cand-row"><span>#17 8號 沈佩玲（小民參政歐巴桑聯盟）</span><strong>1.97%（4,557 票）</strong></div><div class="cand-row"><span>#18 18號 朱永煇（無黨籍）</span><strong>0.23%（532 票）</strong></div><div class="cand-row"><span>#19 19號 許孟祥（勞動黨）</span><strong>0.13%（302 票）</strong></div></div>
+            </details>
+            
+            </div>
+            
+      </div>
+    </section>
+
+    <section aria-labelledby="rank-h">
+      <h2 id="rank-h">最終分數排行（點擊玩家可展開 7 區明細）</h2>
+      <div class="leaderboard-list">
+        
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#1</span>
+                  <span class="player-name">🥇 蔡琞傑</span>
+                  <span class="player-score">524.0 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:79.4%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 6/7 題｜命中誤差 ±9.0%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 2.1%｜+91.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 蔣萬安（國民黨）（51.6%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.2%｜+99.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 李四川（國民黨）（51%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（54.4%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.2%｜+99.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（52.3%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 2.9%｜+88.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（55.8%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 3.6%｜+85.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（61%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-hit">預測成功｜+60.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#2</span>
+                  <span class="player-name">🥈 松山信義人</span>
+                  <span class="player-score">516.0 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:78.2%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 6/7 題｜命中誤差 ±11.0%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 5.9%｜+76.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 蔣萬安（國民黨）（47.8%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 2.4%｜+90.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 李四川（國民黨）（48.8%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（48.7%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 2.1%｜+91.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（50.4%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.3%｜+98.8 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（53.2%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.3%｜+98.8 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（57.1%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-hit">預測成功｜+60.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#3</span>
+                  <span class="player-name">🥉 王妃粉絲</span>
+                  <span class="player-score">481.2 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:72.9%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 6/7 題｜命中誤差 ±19.7%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.9%｜+96.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 蔣萬安（國民黨）（52.8%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 6.9%｜+72.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 李四川（國民黨）（58.1%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（57.1%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 7.0%｜+72.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（59.5%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 3.7%｜+85.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（56.6%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 1.2%｜+95.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（56.2%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-hit">預測成功｜+60.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#4</span>
+                  <span class="player-name">李為</span>
+                  <span class="player-score">455.6 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:69.0%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 6/7 題｜命中誤差 ±26.1%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 1.9%｜+92.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 蔣萬安（國民黨）（55.6%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 1.6%｜+93.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 李四川（國民黨）（52.8%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（58.4%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 9.7%｜+61.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（62.2%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 3.3%｜+86.8 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（56.2%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 9.6%｜+61.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（47.8%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-hit">預測成功｜+60.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#5</span>
+                  <span class="player-name">chi</span>
+                  <span class="player-score">413.6 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:62.7%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 6/7 題｜命中誤差 ±46.6%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 8.7%｜+65.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 蔣萬安（國民黨）（45%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 11.2%｜+55.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 李四川（國民黨）（40%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 11.7%｜+53.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 何欣純（民進黨）（39%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.5%｜+98.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（52%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.1%｜+99.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（53%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 14.4%｜+42.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（43%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：不會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#6</span>
+                  <span class="player-name">☁️</span>
+                  <span class="player-score">361.6 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:54.8%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 5/7 題｜命中誤差 ±24.6%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 沈伯洋（民進黨）（65.7%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 蘇巧慧（民進黨）（45.7%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 5.0%｜+80.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 何欣純（民進黨）（45.7%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 2.5%｜+90.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（50%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 12.3%｜+50.8 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（65.2%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 4.8%｜+80.8 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（62.2%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-hit">預測成功｜+60.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#7</span>
+                  <span class="player-name">四爺</span>
+                  <span class="player-score">332.0 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:50.3%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 4/7 題｜命中誤差 ±7.0%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 沈伯洋（民進黨）（54.3%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 蘇巧慧（民進黨）（54.3%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（54.3%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 1.8%｜+92.8 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（54.3%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 2.1%｜+91.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（55%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 3.1%｜+87.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（54.3%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-hit">預測成功｜+60.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#8</span>
+                  <span class="player-name">HAO</span>
+                  <span class="player-score">315.2 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:47.8%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 4/7 題｜命中誤差 ±21.2%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 2.7%｜+89.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 蔣萬安（國民黨）（51%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 蘇巧慧（民進黨）（50.5%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（51.5%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 5.5%｜+78.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（58%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 0.4%｜+98.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（52.5%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 12.6%｜+49.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（44.8%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：不會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#9</span>
+                  <span class="player-name">ya</span>
+                  <span class="player-score">307.6 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:46.6%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 4/7 題｜命中誤差 ±13.1%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 沈伯洋（民進黨）（46.6%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 蘇巧慧（民進黨）（52.8%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（52.4%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 3.7%｜+85.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（56.2%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 6.3%｜+74.8 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（46.6%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 3.1%｜+87.6 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（54.3%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-hit">預測成功｜+60.0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+            <details class="player-row">
+              <summary class="player-summary">
+                <div class="player-head">
+                  <span class="player-rank">#10</span>
+                  <span class="player-name">老大</span>
+                  <span class="player-score">228.8 分</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-fill" style="width:34.7%"></div>
+                </div>
+                <div class="player-meta">
+                  <span>命中 3/7 題｜命中誤差 ±17.8%</span>
+                  <span class="expand-hint">點擊展開明細 ▾</span>
+                </div>
+              </summary>
+              <div class="player-details-grid">
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 沈伯洋（民進黨）（41.7%）</div>
+                  <div class="detail-line">實際結果：5號 蔣萬安（國民黨）（53.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新北市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 蘇巧慧（民進黨）（47.2%）</div>
+                  <div class="detail-line">實際結果：3號 李四川（國民黨）（51.2%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台中市市長</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 江啟臣（國民黨）（52.7%）</div>
+                  <div class="detail-line">實際結果：1號 何欣純（民進黨）（50.7%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>台南市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 4.4%｜+82.4 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：3號 陳亭妃（民進黨）（48.1%）</div>
+                  <div class="detail-line">實際結果：3號 陳亭妃（民進黨）（52.5%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>高雄市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 9.2%｜+63.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：5號 賴瑞隆（民進黨）（43.7%）</div>
+                  <div class="detail-line">實際結果：5號 賴瑞隆（民進黨）（52.9%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>新竹市市長</strong>
+                    <span class="tag tag-hit">命中｜誤差 4.2%｜+83.2 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：1號 高虹安（無黨籍）（53.2%）</div>
+                  <div class="detail-line">實際結果：1號 高虹安（無黨籍）（57.4%）</div>
+                </div>
+                
+                <div class="detail-item">
+                  <div class="detail-top">
+                    <strong>特別題：桃園市議員第1選區（王妃）</strong>
+                    <span class="tag tag-miss">未中｜0 分</span>
+                  </div>
+                  <div class="detail-line">玩家預測：不會當選</div>
+                  <div class="detail-line">實際結果：會當選</div>
+                </div>
+                
+              </div>
+            </details>
+            
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    2026 九合一選舉預測｜離線結算快照（不連線資料庫，永久保存）
+  </footer>
+</body>
+</html>
